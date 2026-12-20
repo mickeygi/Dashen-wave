@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Local free SQLite database so migrations and testing work without installing Postgres.
+// For Vercel production with free Postgres (Neon / Supabase):
+// change provider to "postgresql" and point DATABASE_URL to your Postgres connection string.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String     @id @default(cuid())
+  email                 String     @unique
+  name                  String?
+  passwordHash          String?
+  mustChangePassword    Boolean    @default(false)
+  tempPasswordExpiresAt DateTime?
+  role                  String     @default("VIEWER") // VIEWER | CREATOR | ADMIN
+  locale       String     @default("en")
+  premium      Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  favorites    Favorite[]
+  playlists    Playlist[]
+  creator      Creator?
+}
+
+model Creator {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  user        User    @relation(fields: [userId], references: [id])
+  displayName String
+  bio         String?
+  media       Media[]
+}
+
+model Category {
+  id    String  @id @default(cuid())
+  slug  String  @unique
+  name  String
+  media Media[]
+}
+
+model Media {
+  id             String         @id @default(cuid())
+  title          String
+  type           String
+  category       Category       @relation(fields: [categoryId], references: [id])
+  categoryId     String
+  creator        Creator?       @relation(fields: [creatorId], references: [id])
+  creatorId      String?
+  mediaUrl       String
+  thumbnailUrl   String?
+  lyrics         String?
+  genre          String?
+  mood           String?
+  decade         String?
+  language       String?
+  isAi           Boolean        @default(false)
+  aiTools        String?
+  isPremium      Boolean        @default(false)
+  isDownloadable Boolean        @default(false)
+  license        String         @default("UNVERIFIED")
+  licensor       String?
+  proofUrl       String?
+  published      Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  favorites      Favorite[]
+  items          PlaylistItem[]
+  reports        Report[]
+}
+
+model Video {
+  id           String   @id @default(cuid())
+  youtubeId    String   @unique
+  slug         String   @unique
+  title        String
+  description  String   @default("")
+  channelName  String   @default("")
+  thumbnailUrl String
+  category     String   @default("Music Video") // Music Video | Lyric Video | Visualizer | Animation | Traditional/Cultural
+  genre        String   @default("")
+  mood         String   @default("")
+  language     String   @default("en")
+  tags         String   @default("") // comma-separated sanitized tags
+  featured     Boolean  @default(false)
+  published    Boolean  @default(true)
+  publishedAt  DateTime @default(now())
+  sortOrder    Int      @default(0)
+  siteViews    Int      @default(0)
+  license      String   @default("MY_OWN") // ORIGINAL_STUDIO | MY_OWN | LICENSED | PERMISSION_GRANTED | UNVERIFIED
+  embedWarning String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([published, sortOrder, publishedAt])
+  @@index([category])
+  @@index([featured])
+}
+
+model Favorite {
+  userId  String
+  mediaId String
+  user    User   @relation(fields: [userId], references: [id])
+  media   Media  @relation(fields: [mediaId], references: [id])
+
+  @@id([userId, mediaId])
+}
+
+model Playlist {
+  id     String         @id @default(cuid())
+  name   String
+  userId String
+  user   User           @relation(fields: [userId], references: [id])
+  items  PlaylistItem[]
+}
+
+model PlaylistItem {
+  playlistId String
+  mediaId    String
+  position   Int
+  playlist   Playlist @relation(fields: [playlistId], references: [id])
+  media      Media    @relation(fields: [mediaId], references: [id])
+
+  @@id([playlistId, mediaId])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  mediaId   String
+  media     Media    @relation(fields: [mediaId], references: [id])
+  reason    String
+  contact   String?
+  status    String   @default("open")
+  createdAt DateTime @default(now())
+}
