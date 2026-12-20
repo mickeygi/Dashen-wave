@@ -1,5 +1,6 @@
 import Link from "next/link";
 import VideoCard from "@/components/VideoCard";
+import SearchHistory from "@/components/SearchHistory";
 import { VIDEO_CATEGORIES } from "@/lib/validators";
 import { getPublishedVideos } from "@/lib/videos";
 
@@ -83,6 +84,9 @@ export default async function SearchPage({
           </Link>
         )}
       </div>
+
+      {/* Cached Recent Searches */}
+      <SearchHistory activeQuery={q} />
 
       <p className="text-xs text-dim tabular-nums">
         {total} {total === 1 ? "result" : "results"}

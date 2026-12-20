@@ -4,6 +4,7 @@ import Link from "next/link";
 import VideoCard from "@/components/VideoCard";
 import Reveal from "@/components/Reveal";
 import ScrollBox, { type ScrollMode } from "@/components/ScrollBox";
+import { useFavs, useRecentVideos } from "@/components/Favs";
 import { useLang } from "@/components/Lang";
 import { categories } from "@/lib/data";
 import type { PublicVideo } from "@/lib/videos";
@@ -25,6 +26,13 @@ export default function HomeClient({
   categoryCounts: Record<string, number>;
 }) {
   const { t } = useLang();
+  const { ids: recentIds, clearRecent } = useRecentVideos();
+  useFavs(); // Keep Favorites synced in memory on /home
+
+  const recentVideos = recentIds
+    .map((id) => latestVideos.find((v) => v.id === id))
+    .filter((v): v is PublicVideo => Boolean(v))
+    .slice(0, 4);
 
   return (
     <div className="space-y-16 py-10">
@@ -134,6 +142,38 @@ export default function HomeClient({
             <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {latestVideos.map((v, idx) => (
                 <ScrollBox key={v.id} mode="tilt" speed={16 + (idx % 4) * 8} className="h-full">
+                  <VideoCard video={v} />
+                </ScrollBox>
+              ))}
+            </div>
+          </section>
+        </Reveal>
+      )}
+
+      {/* Recently Watched (from device cache) */}
+      {recentVideos.length > 0 && (
+        <Reveal delay={50}>
+          <section aria-labelledby="recent-home">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-wave">
+                  Jump Back In
+                </p>
+                <h2 id="recent-home" className="font-display text-2xl font-bold">
+                  Recently watched
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={clearRecent}
+                className="text-xs text-dim underline transition-colors hover:text-gold"
+              >
+                Clear
+              </button>
+            </div>
+            <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {recentVideos.map((v, idx) => (
+                <ScrollBox key={v.id} mode="float" speed={14 + (idx % 4) * 6} className="h-full">
                   <VideoCard video={v} />
                 </ScrollBox>
               ))}

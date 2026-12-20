@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getEmbedUrl, getWatchUrl } from "@/lib/youtube";
+import { useFavs, useRecentVideos } from "./Favs";
 
 type Props = {
   videoId: string;
@@ -14,7 +15,8 @@ type Props = {
 /**
  * Click-to-load privacy-enhanced YouTube embed (youtube-nocookie.com).
  * Shows the thumbnail first to keep page load fast and only mounts the iframe
- * after the user clicks play. Fires a one-time view increment to /api/videos/[id]/view.
+ * after the user clicks play. Fires a one-time view increment to /api/videos/[id]/view
+ * and records the video in the local Recently Watched cache.
  */
 export default function YouTubeFacade({
   videoId,
@@ -25,9 +27,13 @@ export default function YouTubeFacade({
 }: Props) {
   const [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const { ids: favIds, toggle: toggleFav } = useFavs();
+  const { recordWatch } = useRecentVideos();
+  const fav = favIds.includes(videoId);
 
   function handlePlay() {
     setLoaded(true);
+    recordWatch(videoId);
     fetch(`/api/videos/${videoId}/view`, { method: "POST" }).catch(() => {});
   }
 
@@ -77,8 +83,22 @@ export default function YouTubeFacade({
         )}
       </div>
 
-      {/* Share & external link bar */}
+      {/* Save, share & external link bar */}
       <div className="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => toggleFav(videoId)}
+          aria-pressed={fav}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all ${
+            fav
+              ? "border-[#E9B440]/60 bg-[#E9B440]/20 text-[#E9B440]"
+              : "border-white/15 bg-white/5 text-mist hover:border-[#E9B440] hover:text-[#E9B440]"
+          }`}
+        >
+          <span aria-hidden="true">{fav ? "♥" : "♡"}</span>
+          <span>{fav ? "Saved" : "Save"}</span>
+        </button>
+
         <button
           type="button"
           onClick={handleCopy}

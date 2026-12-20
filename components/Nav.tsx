@@ -5,10 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { categories } from "@/lib/data";
+import { useFavs } from "./Favs";
 import { useTheme } from "./ThemeProvider";
 
 export default function Nav() {
   const { theme, toggleTheme } = useTheme();
+  const { ids: favIds, hydrated: favHydrated } = useFavs();
+  const favCount = favHydrated ? favIds.length : 0;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -108,6 +111,11 @@ export default function Nav() {
                     />
                   )}
                   {l.label}
+                  {l.href === "/favorites" && favCount > 0 && (
+                    <span className="ml-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#f5b83d] px-1 text-[10px] font-bold text-[#060f1f] tabular-nums">
+                      {favCount}
+                    </span>
+                  )}
                 </span>
                 {!active && (
                   <span

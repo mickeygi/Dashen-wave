@@ -42,6 +42,15 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
     } catch {
       applyTheme("dark");
     }
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "theme" && (e.newValue === "light" || e.newValue === "dark")) {
+        setThemeState(e.newValue);
+        applyTheme(e.newValue);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const setTheme = (t: Theme) => {
