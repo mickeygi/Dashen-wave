@@ -18,10 +18,11 @@ type SearchParams = {
   page?: string;
 };
 
-export default async function VideosPage({ searchParams }: { searchParams: SearchParams }) {
-  const category = searchParams.category?.trim() || "All";
-  const q = searchParams.q?.trim() || "";
-  const page = Number(searchParams.page || "1") || 1;
+export default async function VideosPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const resolved = await searchParams;
+  const category = resolved.category?.trim() || "All";
+  const q = resolved.q?.trim() || "";
+  const page = Number(resolved.page || "1") || 1;
 
   const { videos, total, totalPages, page: currentPage } = await getPublishedVideos({
     category,

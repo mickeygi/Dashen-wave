@@ -6,7 +6,7 @@ import { revalidateVideoPaths } from "@/lib/revalidate";
 import { updateVideoSchema } from "@/lib/validators";
 import { serializeVideo } from "@/lib/videos";
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -17,7 +17,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     return NextResponse.json({ error: "Too many requests." }, { status: 429 });
   }
 
-  const current = await db.video.findUnique({ where: { id: params.id } });
+  const { id } = await params;
+  const current = await db.video.findUnique({ where: { id } });
   if (!current) {
     return NextResponse.json({ error: "Video not found." }, { status: 404 });
   }
@@ -101,7 +102,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   return NextResponse.json({ video: serializeVideo(updated) });
 }
 
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -112,7 +113,8 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
     return NextResponse.json({ error: "Too many requests." }, { status: 429 });
   }
 
-  const existing = await db.video.findUnique({ where: { id: params.id }, select: { id: true, slug: true } });
+  const { id } = await params;
+  const existing = await db.video.findUnique({ where: { id }, select: { id: true, slug: true } });
   if (!existing) {
     return NextResponse.json({ error: "Video not found." }, { status: 404 });
   }

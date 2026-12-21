@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Inter, Noto_Sans_Ethiopic, Poppins } from "next/font/google";
+import { CursorGlow } from "@/components/CursorGlow";
 import ThemeProvider from "@/components/ThemeProvider";
 import ScrollProgressWave from "@/components/ScrollProgressWave";
 import SoundwaveBackdrop from "@/components/SoundwaveBackdrop";
 import Nav from "@/components/Nav";
 import { YOUTUBE_CHANNEL_URL } from "@/lib/data";
 import "./globals.css";
-
-const CursorGlow = dynamic(() => import("@/components/CursorGlow").then((m) => m.CursorGlow), { ssr: false });
 
 const poppins = Poppins({
   subsets: ["latin"],

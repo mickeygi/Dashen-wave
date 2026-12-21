@@ -16,10 +16,11 @@ const moods = ["calm", "focus", "party", "romantic", "ethio-jazz", "study"];
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: { q?: string; category?: string };
+  searchParams: Promise<{ q?: string; category?: string }>;
 }) {
-  const q = searchParams.q?.trim() || "";
-  const category = searchParams.category?.trim() || "All";
+  const resolved = await searchParams;
+  const q = resolved.q?.trim() || "";
+  const category = resolved.category?.trim() || "All";
 
   const { videos, total } = await getPublishedVideos({
     q,

@@ -16,9 +16,10 @@ function siteBaseUrl() {
 export async function generateMetadata({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const video = await getVideoBySlugOrYoutubeId(params.id);
+  const { id } = await params;
+  const video = await getVideoBySlugOrYoutubeId(id);
   if (!video) {
     return { title: "Video Not Found" };
   }
@@ -48,8 +49,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function WatchPage({ params }: { params: { id: string } }) {
-  const video = await getVideoBySlugOrYoutubeId(params.id);
+export default async function WatchPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const video = await getVideoBySlugOrYoutubeId(id);
   if (!video) notFound();
 
   const related = await getRelatedVideos(video, 4);

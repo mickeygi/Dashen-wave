@@ -6,8 +6,9 @@ import { getPublishedVideosByCategory } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const c = findCategoryBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const c = findCategoryBySlug(slug);
   if (!c) return { title: "Category Not Found" };
   return {
     title: c.name,
@@ -15,8 +16,9 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   };
 }
 
-export default async function CategoryPage({ params }: { params: { slug: string } }) {
-  const c = findCategoryBySlug(params.slug);
+export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const c = findCategoryBySlug(slug);
   if (!c) notFound();
 
   const videos = await getPublishedVideosByCategory(c.dbCategory);
