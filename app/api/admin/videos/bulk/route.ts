@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/db-init";
 import { rateLimit } from "@/lib/rate-limit";
 import { revalidateVideoPaths } from "@/lib/revalidate";
 import { bulkImportSchema } from "@/lib/validators";
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
     message: string;
   }> = [];
 
+  await ensureDatabaseReady();
   const seenInBatch = new Set<string>();
   const first = await db.video.findFirst({ orderBy: { sortOrder: "asc" }, select: { sortOrder: true } });
   let nextSortOrder = first ? first.sortOrder - 1 : 0;

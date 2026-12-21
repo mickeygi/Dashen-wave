@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/db-init";
 import { rateLimit } from "@/lib/rate-limit";
 import { revalidateVideoPaths } from "@/lib/revalidate";
 import { updateVideoSchema } from "@/lib/validators";
@@ -18,6 +19,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   const { id } = await params;
+  await ensureDatabaseReady();
   const current = await db.video.findUnique({ where: { id } });
   if (!current) {
     return NextResponse.json({ error: "Video not found." }, { status: 404 });
@@ -114,6 +116,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   }
 
   const { id } = await params;
+  await ensureDatabaseReady();
   const existing = await db.video.findUnique({ where: { id }, select: { id: true, slug: true } });
   if (!existing) {
     return NextResponse.json({ error: "Video not found." }, { status: 404 });

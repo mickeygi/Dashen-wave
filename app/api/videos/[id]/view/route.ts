@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/db-init";
 import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -10,6 +11,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   try {
+    await ensureDatabaseReady();
     const updated = await db.video.updateMany({
       where: { id, published: true },
       data: { siteViews: { increment: 1 } },

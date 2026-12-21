@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/db-init";
 import { generateTemporaryPassword, sendTempPasswordEmail } from "@/lib/mail";
 import { rateLimit } from "@/lib/rate-limit";
 import { forgotPasswordSchema } from "@/lib/validators";
@@ -26,6 +27,7 @@ export async function POST(req: Request) {
     );
   }
 
+  await ensureDatabaseReady();
   const email = parsed.data.email.toLowerCase();
   const user = await db.user.findUnique({ where: { email } });
 

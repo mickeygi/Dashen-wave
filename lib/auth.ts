@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
+import { ensureDatabaseReady } from "./db-init";
 import { loginSchema } from "./validators";
 
 const authSecret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET;
@@ -16,6 +17,7 @@ const providers: NextAuthOptions["providers"] = [
       password: { label: "Password", type: "password" },
     },
     async authorize(credentials) {
+      await ensureDatabaseReady();
       const parsed = loginSchema.safeParse(credentials);
       if (!parsed.success) return null;
 
@@ -81,6 +83,7 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider === "google") {
+        await ensureDatabaseReady();
         const email = user.email?.trim().toLowerCase();
         if (!email) return false;
 

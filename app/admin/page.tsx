@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { requireAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/db-init";
 import { serializeVideo } from "@/lib/videos";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 
@@ -18,6 +19,7 @@ export default async function AdminPage() {
     redirect("/admin/login");
   }
 
+  await ensureDatabaseReady();
   const [rows, adminUser] = await Promise.all([
     db.video.findMany({
       orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],

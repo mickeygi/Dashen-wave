@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="relative min-h-screen overflow-x-hidden antialiased transition-colors duration-300">
+      <body suppressHydrationWarning className="relative min-h-screen overflow-x-hidden antialiased transition-colors duration-300">
         {/* Ambient Dashen aurora & subtle grid backdrop */}
         <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
           <div className="aurora-base absolute inset-0 transition-colors duration-500" />

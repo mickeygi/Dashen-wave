@@ -16,7 +16,8 @@ export default function Ridge() {
       Math.exp(-Math.pow((x - 0.28) / 0.12, 2)) * 0.5 +
       0.12;
     const ripple = 0.06 * Math.sin(i * 1.7) + 0.04 * Math.sin(i * 0.6);
-    return Math.max(0.08, Math.min(1, peak + ripple));
+    const raw = Math.max(0.08, Math.min(1, peak + ripple));
+    return Number(raw.toFixed(4));
   });
 
   return (
@@ -61,21 +62,23 @@ export default function Ridge() {
             const dist = hovered !== null ? Math.abs(hovered - i) : 99;
             const boost = dist < 5 ? (5 - dist) * 0.035 : 0;
             const finalH = Math.min(1, h + boost);
-            const barHeight = finalH * 205;
+            const barHeight = Number((finalH * 205).toFixed(2));
+            const y = Number((218 - barHeight).toFixed(2));
+            const opacity = Number((dist < 5 ? 0.95 : 0.38 + finalH * 0.62).toFixed(3));
             const isGold = finalH > 0.68 || dist < 2;
-            const delay = `${(i % 12) * 0.11}s`;
-            const duration = `${2.4 + (i % 6) * 0.35}s`;
+            const delay = `${((i % 12) * 0.11).toFixed(2)}s`;
+            const duration = `${(2.4 + (i % 6) * 0.35).toFixed(2)}s`;
 
             return (
               <rect
                 key={i}
                 x={i * 10 + 2}
-                y={218 - barHeight}
+                y={y}
                 width={6}
                 height={barHeight}
                 rx={3}
                 fill={isGold ? "url(#peakGold)" : "url(#waveTeal)"}
-                opacity={dist < 5 ? 0.95 : 0.38 + finalH * 0.62}
+                opacity={opacity}
                 onMouseEnter={() => setHovered(i)}
                 style={{
                   transformOrigin: `${i * 10 + 5}px 218px`,

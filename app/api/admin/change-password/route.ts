@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { requireAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/db-init";
 import { rateLimit } from "@/lib/rate-limit";
 import { changePasswordSchema } from "@/lib/validators";
 
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
     );
   }
 
+  await ensureDatabaseReady();
   const user = session.user.id
     ? await db.user.findUnique({ where: { id: session.user.id } })
     : session.user.email

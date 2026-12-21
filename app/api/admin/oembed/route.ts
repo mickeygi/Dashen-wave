@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/db-init";
 import { rateLimit } from "@/lib/rate-limit";
 import { oembedRequestSchema } from "@/lib/validators";
 import { extractYouTubeId, fetchYouTubeOEmbed } from "@/lib/youtube";
@@ -39,6 +40,7 @@ export async function POST(req: Request) {
     );
   }
 
+  await ensureDatabaseReady();
   const existing = await db.video.findUnique({
     where: { youtubeId },
     select: { id: true, title: true, slug: true },

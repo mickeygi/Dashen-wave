@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/db-init";
 import { rateLimit } from "@/lib/rate-limit";
 import { revalidateVideoPaths } from "@/lib/revalidate";
 import { createVideoSchema } from "@/lib/validators";
@@ -41,6 +42,7 @@ export async function GET(req: Request) {
     ];
   }
 
+  await ensureDatabaseReady();
   const items = await db.video.findMany({
     where,
     orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
@@ -85,6 +87,7 @@ export async function POST(req: Request) {
     );
   }
 
+  await ensureDatabaseReady();
   const existing = await db.video.findUnique({ where: { youtubeId } });
   if (existing) {
     return NextResponse.json(

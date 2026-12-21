@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
+import { ensureDatabaseReady } from "./db-init";
 
 export type PublicVideo = {
   id: string;
@@ -56,6 +57,7 @@ export async function getPublishedVideos(opts: {
   page?: number;
   pageSize?: number;
 }) {
+  await ensureDatabaseReady();
   const page = Math.max(1, Number.isFinite(opts.page) ? Math.floor(opts.page!) : 1);
   const pageSize = Math.min(24, Math.max(1, opts.pageSize ?? 9));
   const category = opts.category?.trim() || "";
@@ -104,6 +106,7 @@ export async function getPublishedVideos(opts: {
  * Strictly excludes items marked UNVERIFIED.
  */
 export async function getFeaturedVideo(): Promise<PublicVideo | null> {
+  await ensureDatabaseReady();
   const video = await db.video.findFirst({
     where: {
       published: true,
@@ -126,6 +129,7 @@ export async function getFeaturedVideo(): Promise<PublicVideo | null> {
 }
 
 export async function getLatestVideos(limit = 6): Promise<PublicVideo[]> {
+  await ensureDatabaseReady();
   const items = await db.video.findMany({
     where: { published: true },
     orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
@@ -135,6 +139,7 @@ export async function getLatestVideos(limit = 6): Promise<PublicVideo[]> {
 }
 
 export async function getVideoBySlugOrYoutubeId(param: string): Promise<PublicVideo | null> {
+  await ensureDatabaseReady();
   const decoded = decodeURIComponent(param).trim();
   if (!decoded) return null;
 
@@ -148,6 +153,7 @@ export async function getVideoBySlugOrYoutubeId(param: string): Promise<PublicVi
 }
 
 export async function getRelatedVideos(video: PublicVideo, limit = 4): Promise<PublicVideo[]> {
+  await ensureDatabaseReady();
   const items = await db.video.findMany({
     where: {
       published: true,
@@ -175,6 +181,7 @@ export async function getRelatedVideos(video: PublicVideo, limit = 4): Promise<P
 }
 
 export async function getAllPublishedVideoSlugs() {
+  await ensureDatabaseReady();
   return db.video.findMany({
     where: { published: true },
     select: { slug: true, updatedAt: true },
@@ -183,6 +190,7 @@ export async function getAllPublishedVideoSlugs() {
 }
 
 export async function getPublishedVideosByCategory(dbCategory: string): Promise<PublicVideo[]> {
+  await ensureDatabaseReady();
   const items = await db.video.findMany({
     where: { published: true, category: dbCategory },
     orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
@@ -191,6 +199,7 @@ export async function getPublishedVideosByCategory(dbCategory: string): Promise<
 }
 
 export async function getAllPublishedVideos(): Promise<PublicVideo[]> {
+  await ensureDatabaseReady();
   const items = await db.video.findMany({
     where: { published: true },
     orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
@@ -199,6 +208,7 @@ export async function getAllPublishedVideos(): Promise<PublicVideo[]> {
 }
 
 export async function getCategoryCounts(): Promise<Record<string, number>> {
+  await ensureDatabaseReady();
   const grouped = await db.video.groupBy({
     by: ["category"],
     where: { published: true },
